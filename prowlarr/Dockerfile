@@ -10,16 +10,16 @@ RUN apk add --no-cache bash
 COPY --from=src /build/ .
 RUN ./build.sh --frontend
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS prowlarr
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS prowlarr
 WORKDIR /build
 COPY --from=src /build/ .
 RUN ./build.sh --backend
 COPY --from=web /build/_output/UI ./_output/UI
-RUN ./build.sh --packages --framework net8.0 --runtime linux-musl-x64
+RUN ./build.sh --packages --framework net10.0 --runtime linux-musl-x64
 
 FROM ghcr.io/dadevel/alpine:latest
 RUN apk add --no-cache libcurl icu-libs sqlite-libs mediainfo
-COPY --from=prowlarr /build/_artifacts/linux-musl-x64/net8.0/Prowlarr /app/bin
+COPY --from=prowlarr /build/_artifacts/linux-musl-x64/net10.0/Prowlarr /app/bin
 USER app
 ENTRYPOINT ["Prowlarr", "-nobrowser", "-data=/app/config"]
 HEALTHCHECK --interval=60s --timeout=3s CMD ["wget", "-q", "-O", "-", "http://localhost:9696"]
