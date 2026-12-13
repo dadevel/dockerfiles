@@ -1,13 +1,29 @@
-FROM docker.io/library/alpine:latest
-RUN apk add --no-cache bash build-base curl git git-lfs neovim python3 shadow && chsh -s /bin/bash root
-RUN adduser -h /home/claude -s /bin/bash -D claude && mkdir -p /home/claude/.local/bin
-RUN curl -fsSL https://claude.ai/install.sh | bash && cp -H ~/.local/bin/claude /usr/local/bin/ && rm -rf ~/.claude.json ~/.claude ~/.local
-USER claude
+FROM docker.io/library/archlinux:base
+RUN pacman -Syu --needed --noconfirm bash curl git git-lfs neovim python3 sudo && \
+chsh --shell /bin/bash root && \
+useradd --create-home --user-group --shell /bin/bash user
+
+# allow user to install system packages
+COPY ./sudoers /etc/sudoers.d/pacman
+
+USER user
 WORKDIR /workspace
-# set storage directory
-ENV CLAUDE_CONFIG_DIR=/home/claude/.claude
-# disable telemetry and auto-updates
-ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=true
+ENV HOME=/home/user
+ENV PATH=$HOME/.local/bin:$PATH
+ENV CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
+ENV CLAUDE_CONFIG_DIR=$HOME/.config/claude
+ENV DISABLE_ERROR_REPORTING=1
+ENV DISABLE_TELEMETRY=1
+ENV DO_NOT_TRACK=1
+
+# install claude from homepage
+RUN curl -fsSL https://claude.ai/install.sh | bash && rm -rf $HOME/.claude.json $HOME/.claude $HOME/.cache/claude
+
+# set defaults for claude
+COPY ./settings.json $CLAUDE_CONFIG_DIR/
+COPY ./claude.json $CLAUDE_CONFIG_DIR/.claude.json
+COPY ./CLAUDE.md $CLAUDE_CONFIG_DIR/
+
 ENTRYPOINT ["claude"]
-CMD ["--dangerously-skip-permissions"]
-VOLUME /home/claude/.claude
+CMD []
+VOLUME /workspace

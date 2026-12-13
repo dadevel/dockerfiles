@@ -1,0 +1,5 @@
+{
+  "autoMemoryDirectory": "/workspace/.claude/memory",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "auto"
+}

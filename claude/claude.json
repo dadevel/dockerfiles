@@ -1,0 +1,15 @@
+{
+  "numStartups": 1,
+  "installMethod": "native",
+  "autoUpdates": false,
+  "hasCompletedOnboarding": true,
+  "hasSeenAutoDefaultNotice": true,
+  "autoDefaultNoticeOnAccount": true,
+  "hasUsedRemoteControl": true,
+  "remoteDialogSeen": true,
+  "projects": {
+    "/workspace": {
+      "hasTrustDialogAccepted": true
+    }
+  }
+}
