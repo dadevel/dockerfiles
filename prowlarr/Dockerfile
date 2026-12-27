@@ -13,6 +13,8 @@ RUN ./build.sh --frontend
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS prowlarr
 WORKDIR /build
 COPY --from=src /build/ .
+# fix compiler error
+RUN sed -E -i 's|Include="YamlDotNet" Version="[^"]+"|Include="YamlDotNet" Version="18.1.2"|' ./src/*/*.csproj && grep -ri YamlDotNet ./src
 RUN ./build.sh --backend
 COPY --from=web /build/_output/UI ./_output/UI
 RUN ./build.sh --packages --framework net10.0 --runtime linux-musl-x64
